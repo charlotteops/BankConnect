@@ -7,7 +7,7 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Simulated banking data
+# an in-mem dictionary acting as a Simulated banking data
 accounts = {
     "1001": {
         "account_id": "1001",
@@ -33,7 +33,7 @@ def health_check():
         "service": "account-service"
     }
 
-
+#@app.get registers ab API HTTP GET ENDPOINT
 @app.get("/api/v1/accounts/{account_id}")
 def get_account(account_id: str):
 
