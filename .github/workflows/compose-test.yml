@@ -1,0 +1,52 @@
+
+name: BankConnect Compose Integration Test
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  compose-test:
+    name: Test services together
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build and start services
+        run: docker compose -f compose.yaml up -d --build
+
+      - name: Verify service health
+        run: |
+          for i in {1..20}; do
+            ACCOUNT=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8001/health || true)
+            CUSTOMER=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8002/health || true)
+
+            if [ "$ACCOUNT" = "200" ] && [ "$CUSTOMER" = "200" ]; then
+              echo "Both services are healthy!"
+              exit 0
+            fi
+
+            echo "Waiting for services... Attempt $i/20"
+            sleep 3
+          done
+
+          echo "Services failed to become healthy."
+          docker compose logs
+          exit 1
+
+      - name: Show running containers
+        if: always()
+        run: docker compose ps
+
+      - name: Stop services
+        if: always()
+        run: docker compose down

@@ -1,0 +1,40 @@
+
+name: bankconnect
+
+services:
+
+  account-service:
+    build:
+      context: ./account-service
+    image: bankconnect-account-service:local
+    container_name: bankconnect-account
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  customer-service:
+    build:
+      context: ./customer-service
+    image: bankconnect-customer-service:local
+    container_name: bankconnect-customer
+    ports:
+      - "8002:8002"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health')"
+      interval: 30s
+      timeout: 5s
+      retries: 3
